@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AQN Data Processing Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            border: 1px solid #e0e0e0;
+        }
+
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 30px;
+            text-align: center;
+            border-bottom: 3px solid #34495e;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .function-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        .function-card {
+            background: #ffffff;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .function-card:hover {
+            border-color: #2c3e50;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .function-card.active {
+            background: #2c3e50;
+            color: white;
+            border-color: #2c3e50;
+        }
+
+        .function-card h3 {
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+
+        .function-card p {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        .form-section {
+            background: #fafafa;
+            border-radius: 8px;
+            padding: 30px;
+            margin-bottom: 20px;
+            display: none;
+            border: 1px solid #e0e0e0;
+        }
+
+        .form-section.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #2c3e50;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+            font-family: inherit;
+        }
+
+        .form-group small {
+            display: block;
+            margin-top: 5px;
+            color: #6c757d;
+            font-size: 0.85em;
+        }
+
+        .btn {
+            background: #2c3e50;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: block;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .btn:hover {
+            background: #34495e;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .progress-section {
+            background: #fafafa;
+            border-radius: 8px;
+            padding: 25px;
+            margin-top: 20px;
+            display: none;
+            border: 1px solid #e0e0e0;
+        }
+
+        .progress-section.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #e9ecef;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #2c3e50;
+            width: 0%;
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .status-message {
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 10px;
+            font-weight: 500;
+        }
+
+        .status-message.running {
+            background: #cfe2ff;
+            color: #084298;
+        }
+
+        .status-message.completed {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .status-message.error {
+            background: #f8d7da;
+            color: #842029;
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>AQN Data Processing Tool</h1>
+            <p>Streamline your air quality data processing</p>
+        </div>
+
+        <div class="content">
+            <h2 style="margin-bottom: 20px; color: #333;">Select a Function</h2>
+            
+            <div class="function-selector">
+                <div class="function-card" data-function="combine">
+                    <h3>Combine All CSVs</h3>
+                    <p>Merge all CSV files in a folder into one file</p>
+                </div>
+                <div class="function-card" data-function="append">
+                    <h3>Append IQAir Files</h3>
+                    <p>Match and merge IQAir files from two folders</p>
+                </div>
+                <div class="function-card" data-function="filter">
+                    <h3>Filter by Date & Columns</h3>
+                    <p>Filter CSV files by date range and columns</p>
+                </div>
+                <div class="function-card" data-function="append-filter">
+                    <h3>Append & Filter</h3>
+                    <p>Append IQAir files then filter by date and columns</p>
+                </div>
+            </div>
+
+            <!-- Function 1: Combine All CSVs -->
+            <div class="form-section" id="combine-form">
+                <h3 style="margin-bottom: 20px; color: #2c3e50;">Combine All CSVs</h3>
+                <div class="form-group">
+                    <label>Input Folder Path</label>
+                    <input type="text" id="combine-input-folder" placeholder="e.g., ./combined output">
+                    <small>Enter the path to the folder containing CSV files</small>
+                </div>
+                <div class="form-group">
+                    <label>Output Filename</label>
+                    <input type="text" id="combine-output-filename" value="all_data_combined.csv">
+                    <small>The name of the combined output file</small>
+                </div>
+                <button class="btn" onclick="executeCombine()">Run Combine</button>
+            </div>
+
+            <!-- Function 2: Append IQAir Files -->
+            <div class="form-section" id="append-form">
+                <h3 style="margin-bottom: 20px; color: #2c3e50;">Append IQAir Files</h3>
+                <div class="form-group">
+                    <label>Folder 1 Path</label>
+                    <input type="text" id="append-folder1" placeholder="e.g., ./IQAir_Export_raw_devices_30Sep23-01Oct24_daily">
+                    <small>First folder containing IQAir files</small>
+                </div>
+                <div class="form-group">
+                    <label>Folder 2 Path</label>
+                    <input type="text" id="append-folder2" placeholder="e.g., ./IQAir_Export_raw_devices_30Sep24-02Sep25_daily">
+                    <small>Second folder containing IQAir files</small>
+                </div>
+                <div class="form-group">
+                    <label>Output Folder Path</label>
+                    <input type="text" id="append-output-folder" value="combined output">
+                    <small>Folder where combined files will be saved</small>
+                </div>
+                <button class="btn" onclick="executeAppend()">Run Append</button>
+            </div>
+
+            <!-- Function 3: Filter Files -->
+            <div class="form-section" id="filter-form">
+                <h3 style="margin-bottom: 20px; color: #2c3e50;">Filter by Date & Columns</h3>
+                <div class="form-group">
+                    <label>Input Folder Path</label>
+                    <input type="text" id="filter-input-folder" placeholder="e.g., ./IQAir_Export_raw_devices">
+                    <small>Folder containing CSV files to filter</small>
+                </div>
+                <div class="form-group">
+                    <label>Output Folder Path</label>
+                    <input type="text" id="filter-output-folder" value="Result_folder">
+                    <small>Folder where filtered files will be saved</small>
+                </div>
+                <div class="form-group">
+                    <label>Start Date</label>
+                    <input type="text" id="filter-start-date" value="7/1/2025 0:00" placeholder="MM/DD/YYYY HH:MM">
+                    <small>Start date for filtering (format: MM/DD/YYYY HH:MM)</small>
+                </div>
+                <div class="form-group">
+                    <label>End Date</label>
+                    <input type="text" id="filter-end-date" value="9/2/2025 0:00" placeholder="MM/DD/YYYY HH:MM">
+                    <small>End date for filtering (format: MM/DD/YYYY HH:MM)</small>
+                </div>
+                <div class="form-group">
+                    <label>Select Columns</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="col-datetime-start" value="Datetime_start(UTC)" checked>
+                            <label for="col-datetime-start">Datetime_start(UTC)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="col-datetime-end" value="Datetime_end(UTC)" checked>
+                            <label for="col-datetime-end">Datetime_end(UTC)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="col-aqi-us" value="AQI US" checked>
+                            <label for="col-aqi-us">AQI US</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="col-aqi-cn" value="AQI CN" checked>
+                            <label for="col-aqi-cn">AQI CN</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="col-pm25" value="PM2.5 (ug/m3)" checked>
+                            <label for="col-pm25">PM2.5 (ug/m3)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="col-pm10" value="PM10 (ug/m3)" checked>
+                            <label for="col-pm10">PM10 (ug/m3)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="col-pm1" value="PM1 (ug/m3)" checked>
+                            <label for="col-pm1">PM1 (ug/m3)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="col-co2" value="CO2 (ppm)" checked>
+                            <label for="col-co2">CO2 (ppm)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="col-temp-c" value="Temperature (Celsius)" checked>
+                            <label for="col-temp-c">Temperature (Celsius)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="col-temp-f" value="Temperature (Fahrenheit)" checked>
+                            <label for="col-temp-f">Temperature (Fahrenheit)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="col-humidity" value="Humidity (%)" checked>
+                            <label for="col-humidity">Humidity (%)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="col-pressure" value="Pressure (pascal)" checked>
+                            <label for="col-pressure">Pressure (pascal)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="col-particle" value="Particle Count" checked>
+                            <label for="col-particle">Particle Count</label>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn" onclick="executeFilter()">Run Filter</button>
+            </div>
+
+            <!-- Function 4: Append & Filter -->
+            <div class="form-section" id="append-filter-form">
+                <h3 style="margin-bottom: 20px; color: #2c3e50;">Append & Filter</h3>
+                <div class="form-group">
+                    <label>Folder 1 Path</label>
+                    <input type="text" id="append-filter-folder1" placeholder="e.g., ./IQAir_Export_raw_devices_30Sep23-01Oct24_daily">
+                    <small>First folder containing IQAir files</small>
+                </div>
+                <div class="form-group">
+                    <label>Folder 2 Path</label>
+                    <input type="text" id="append-filter-folder2" placeholder="e.g., ./IQAir_Export_raw_devices_30Sep24-02Sep25_daily">
+                    <small>Second folder containing IQAir files</small>
+                </div>
+                <div class="form-group">
+                    <label>Output Folder Path</label>
+                    <input type="text" id="append-filter-output-folder" value="Result_folder">
+                    <small>Folder where final filtered files will be saved</small>
+                </div>
+                <div class="form-group">
+                    <label>Start Date</label>
+                    <input type="text" id="append-filter-start-date" value="7/1/2025 0:00" placeholder="MM/DD/YYYY HH:MM">
+                    <small>Start date for filtering (format: MM/DD/YYYY HH:MM)</small>
+                </div>
+                <div class="form-group">
+                    <label>End Date</label>
+                    <input type="text" id="append-filter-end-date" value="9/2/2025 0:00" placeholder="MM/DD/YYYY HH:MM">
+                    <small>End date for filtering (format: MM/DD/YYYY HH:MM)</small>
+                </div>
+                <div class="form-group">
+                    <label>Select Columns</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="af-col-datetime-start" value="Datetime_start(UTC)" checked>
+                            <label for="af-col-datetime-start">Datetime_start(UTC)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="af-col-datetime-end" value="Datetime_end(UTC)" checked>
+                            <label for="af-col-datetime-end">Datetime_end(UTC)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="af-col-aqi-us" value="AQI US" checked>
+                            <label for="af-col-aqi-us">AQI US</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="af-col-aqi-cn" value="AQI CN" checked>
+                            <label for="af-col-aqi-cn">AQI CN</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="af-col-pm25" value="PM2.5 (ug/m3)" checked>
+                            <label for="af-col-pm25">PM2.5 (ug/m3)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="af-col-pm10" value="PM10 (ug/m3)" checked>
+                            <label for="af-col-pm10">PM10 (ug/m3)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="af-col-pm1" value="PM1 (ug/m3)" checked>
+                            <label for="af-col-pm1">PM1 (ug/m3)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="af-col-co2" value="CO2 (ppm)" checked>
+                            <label for="af-col-co2">CO2 (ppm)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="af-col-temp-c" value="Temperature (Celsius)" checked>
+                            <label for="af-col-temp-c">Temperature (Celsius)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="af-col-temp-f" value="Temperature (Fahrenheit)" checked>
+                            <label for="af-col-temp-f">Temperature (Fahrenheit)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="af-col-humidity" value="Humidity (%)" checked>
+                            <label for="af-col-humidity">Humidity (%)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="af-col-pressure" value="Pressure (pascal)" checked>
+                            <label for="af-col-pressure">Pressure (pascal)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="af-col-particle" value="Particle Count" checked>
+                            <label for="af-col-particle">Particle Count</label>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn" onclick="executeAppendFilter()">Run Append & Filter</button>
+            </div>
+
+            <!-- Progress Section -->
+            <div class="progress-section" id="progress-section">
+                <h3 style="margin-bottom: 15px; color: #333;">Processing...</h3>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill">0%</div>
+                </div>
+                <div class="status-message" id="status-message"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedFunction = null;
+        let progressInterval = null;
+
+        // Handle function selection
+        document.querySelectorAll('.function-card').forEach(card => {
+            card.addEventListener('click', function() {
+                // Remove active class from all cards
+                document.querySelectorAll('.function-card').forEach(c => c.classList.remove('active'));
+                
+                // Add active class to clicked card
+                this.classList.add('active');
+                
+                // Hide all forms
+                document.querySelectorAll('.form-section').forEach(form => form.classList.remove('active'));
+                
+                // Show selected form
+                selectedFunction = this.dataset.function;
+                document.getElementById(selectedFunction + '-form').classList.add('active');
+                
+                // Hide progress section
+                document.getElementById('progress-section').classList.remove('active');
+            });
+        });
+
+        function showProgress() {
+            document.getElementById('progress-section').classList.add('active');
+            document.getElementById('progress-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function updateProgress() {
+            fetch('/api/progress')
+                .then(response => response.json())
+                .then(data => {
+                    const progressFill = document.getElementById('progress-fill');
+                    const statusMessage = document.getElementById('status-message');
+                    
+                    progressFill.style.width = data.progress + '%';
+                    progressFill.textContent = data.progress + '%';
+                    
+                    statusMessage.textContent = data.message;
+                    statusMessage.className = 'status-message ' + data.status;
+                    
+                    if (data.status === 'completed' || data.status === 'error') {
+                        clearInterval(progressInterval);
+                        progressInterval = null;
+                    }
+                });
+        }
+
+        function startProgressMonitoring() {
+            showProgress();
+            if (progressInterval) clearInterval(progressInterval);
+            progressInterval = setInterval(updateProgress, 500);
+        }
+
+        function executeCombine() {
+            const data = {
+                function: 'combine',
+                inputFolder: document.getElementById('combine-input-folder').value,
+                outputFilename: document.getElementById('combine-output-filename').value
+            };
+
+            if (!data.inputFolder) {
+                alert('Please enter an input folder path');
+                return;
+            }
+
+            fetch('/api/execute', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            }).then(() => startProgressMonitoring());
+        }
+
+        function executeAppend() {
+            const data = {
+                function: 'append',
+                folder1: document.getElementById('append-folder1').value,
+                folder2: document.getElementById('append-folder2').value,
+                outputFolder: document.getElementById('append-output-folder').value
+            };
+
+            if (!data.folder1 || !data.folder2 || !data.outputFolder) {
+                alert('Please fill in all folder paths');
+                return;
+            }
+
+            fetch('/api/execute', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            }).then(() => startProgressMonitoring());
+        }
+
+        function executeFilter() {
+            const columns = Array.from(document.querySelectorAll('.checkbox-item input:checked'))
+                .map(cb => cb.value);
+
+            const data = {
+                function: 'filter',
+                inputFolder: document.getElementById('filter-input-folder').value,
+                outputFolder: document.getElementById('filter-output-folder').value,
+                startDate: document.getElementById('filter-start-date').value,
+                endDate: document.getElementById('filter-end-date').value,
+                columns: columns
+            };
+
+            if (!data.inputFolder || !data.outputFolder) {
+                alert('Please fill in folder paths');
+                return;
+            }
+
+            if (columns.length === 0) {
+                alert('Please select at least one column');
+                return;
+            }
+
+            fetch('/api/execute', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            }).then(() => startProgressMonitoring());
+        }
+
+        function executeAppendFilter() {
+            const columns = Array.from(document.querySelectorAll('#append-filter-form .checkbox-item input:checked'))
+                .map(cb => cb.value);
+
+            const data = {
+                function: 'append-filter',
+                folder1: document.getElementById('append-filter-folder1').value,
+                folder2: document.getElementById('append-filter-folder2').value,
+                outputFolder: document.getElementById('append-filter-output-folder').value,
+                startDate: document.getElementById('append-filter-start-date').value,
+                endDate: document.getElementById('append-filter-end-date').value,
+                columns: columns
+            };
+
+            if (!data.folder1 || !data.folder2 || !data.outputFolder) {
+                alert('Please fill in all folder paths');
+                return;
+            }
+
+            if (columns.length === 0) {
+                alert('Please select at least one column');
+                return;
+            }
+
+            fetch('/api/execute', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            }).then(() => startProgressMonitoring());
+        }
+    </script>
+</body>
+</html>
+
